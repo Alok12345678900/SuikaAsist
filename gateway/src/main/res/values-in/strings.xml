@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="why">Satu API untuk semua aplikasi dan perangkat AI, dilayani dari HP ini. Perangkat lain butuh kunci gateway dari konsol.</string>
+    <string name="status_unavailable">Prosesor HP ini tidak didukung build ini</string>
+    <string name="status_off">Mati</string>
+    <string name="status_starting">Memulai…</string>
+    <string name="status_running">Aktif</string>
+    <string name="status_failed">Berhenti (%1$s). Memulai lagi…</string>
+    <string name="this_phone">HP ini: %1$s/v1</string>
+    <string name="network">Jaringan: %1$s/v1</string>
+    <string name="no_network">Jaringan: tidak terhubung ke jaringan lokal</string>
+    <string name="open_console">Buka konsol</string>
+    <string name="notif_channel">Gateway</string>
+    <string name="notif_serving">Melayani HP ini</string>
+    <string name="notif_serving_lan">Melayani HP ini dan %1$s</string>
+    <string name="autostart_hint">Agar tetap aktif setelah HP dinyalakan ulang, izinkan aplikasi berjalan otomatis dan di latar belakang.</string>
+    <string name="autostart_settings">Pengaturan aplikasi</string>
+    <string name="versions">SuikaAlience %1$s · Gateway %2$s</string>
+    <string name="app_name">Gateway</string>
+</resources>

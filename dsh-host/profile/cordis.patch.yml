@@ -1,0 +1,42 @@
+# SuiAssist's dsh profile patch (dsh 0.2.2-rc.5: dsh --profile weiassist, created from the shipped headless template).
+# dsh runs as one of the app's AI cores: the bridge plugin connects to the app and runs its sessions.
+# Sessions keep dsh's own capabilities (its tools, subagents, web, todo, plan mode, skills) and get the app's
+# tools (its catalog) on top; the bridge gates every call through the app.
+
+# No one-shot task: the bridge keeps the process alive while the app is connected. headless-startup requires a
+# task (without one it fails and takes dsh's app context down), so it is off too, and the sandbox policy gets its
+# options here instead: the session folders are its writable workspace.
+- id: headless-runner
+  disabled: true
+- id: headless-startup
+  disabled: true
+- id: sandbox-policy
+  inject: []
+  config:
+    mode: !!js process.env.DSH_PERMISSION_MODE ?? 'workspace-write'
+    workspaceRoot: !!js process.env.WEIASSIST_SESSIONS_DIR ?? process.cwd()
+
+# Model routes come from the app at runtime: the bridge mounts an llm-pi-ai of its own with the app's providers (its
+# keys and sign-ins, through the app's key proxy), so dsh has no provider settings of its own. This row is off.
+- id: llm-pi-ai
+  disabled: true
+
+# dsh's persona is a coding agent's: each session's own words come from the app (the bridge's prompt section).
+- id: system-prompt
+  config:
+    personaPrefix: ''
+
+- id: session-title
+  disabled: true
+- id: session-title-llm
+  disabled: true
+
+# The headless template has no ask_user_question (only dsh's interactive profiles mount it): the app answers dsh's
+# questions (the bridge's ask_user), so the model may ask the user.
+- insert:
+    - id: tool-ask-user
+      name: '@deepseek-ai/dsh-tool-ask-user'
+
+- insert:
+    - id: weiassist-bridge
+      name: '@weiassist/dsh-bridge'
