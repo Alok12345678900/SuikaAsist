@@ -1,4 +1,10 @@
 :root { accent-color: #e0466a }
-button, input, textarea { border-radius: 10px !important }
 :focus-visible { outline: 2px solid #e0466a; outline-offset: 2px }
-#suika-lang { position: fixed; right: 12px; bottom: 12px; z-index: 9999; padding: 8px 14px; border: 0; background: #e0466a; color: #fff; font-weight: 600 }
+#suika-lang { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px }
+#suika-lang input { width: 20px; height: 20px }
+/* Phones: long install commands wrap instead of pushing the page sideways. */
+@media (max-width: 640px) {
+  html, body { overflow-x: hidden }
+  pre, code { white-space: pre-wrap !important; overflow-wrap: anywhere; max-width: 100% }
+  :has(> pre), :has(> code) { min-width: 0 }
+}

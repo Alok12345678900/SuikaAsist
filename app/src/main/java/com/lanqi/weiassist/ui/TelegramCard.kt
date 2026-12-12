@@ -77,8 +77,8 @@ fun TelegramSection(vm: AppViewModel) {
                 Switch(checked = s.logTokens, onCheckedChange = vm::telegramLogTokens)
             }
             Text(stringResource(if (s.mtproto) R.string.telegram_mtproto_on else R.string.telegram_mtproto_off), style = MaterialTheme.typography.titleSmall)
-            var apiId by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
-            var apiHash by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+            var apiId by androidx.compose.runtime.remember(s.apiId) { androidx.compose.runtime.mutableStateOf(s.apiId) }
+            var apiHash by androidx.compose.runtime.remember(s.apiHash) { androidx.compose.runtime.mutableStateOf(s.apiHash) }
             androidx.compose.material3.OutlinedTextField(apiId, { apiId = it }, label = { Text("API ID") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             androidx.compose.material3.OutlinedTextField(apiHash, { apiHash = it }, label = { Text("API hash") }, singleLine = true,
                 visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())

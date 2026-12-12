@@ -25,7 +25,7 @@ jobs:
         with:
           submodules: true # magpie/upstream: the AI gateway's source
       - name: Ambil magpie jika submodule tidak ikut ter-upload
-        run: test -f magpie/upstream/go.mod || git clone --depth 1 https://github.com/yetone/magpie.git magpie/upstream
+        run: test -f magpie/upstream/go.mod || git clone --depth 1 --branch v0.1.3536 https://github.com/yetone/magpie.git magpie/upstream
         working-directory: ${{ github.workspace }}
       - uses: actions/setup-node@v7 # Gradle builds the Pi bundle with npm
         with:

@@ -75,6 +75,9 @@ class Gateway(context: Context, private val sessions: SessionManager, private va
         val pairing: Pairing? = null,
         val access: Access = Access.Termux,
         val mtproto: Boolean = false,
+        /** The saved my.telegram.org keys, to show them in Settings. */
+        val apiId: String = "",
+        val apiHash: String = "",
         val logTokens: Boolean = false,
     ) {
         /** It should be receiving: the service stays up for it. */
@@ -151,11 +154,10 @@ class Gateway(context: Context, private val sessions: SessionManager, private va
     fun forget() {
         job?.cancel(); job = null; bot = null
         secret.clear()
-        mtSecret.clear()
         app.filesDir.listFiles { f -> f.name.startsWith("mtproto-") }?.forEach { it.delete() }
         prefs.edit().clear().apply()
         unbindAll()
-        _state.value = State()
+        _state.update { State(mtproto = it.mtproto, apiId = it.apiId, apiHash = it.apiHash) }
     }
 
     /** Show a one-time code; the first account to send it to the bot within [PAIRING_MS] may use the assistant. */
@@ -198,7 +200,7 @@ class Gateway(context: Context, private val sessions: SessionManager, private va
     private fun restart(token: String?) {
         job?.cancel(); job = null; bot = null
         val keys = mtSecret.read()?.split(':')?.takeIf { it.size == 2 }
-        _state.update { it.copy(mtproto = keys != null, logTokens = prefs.getBoolean("logTokens", false)) }
+        _state.update { it.copy(mtproto = keys != null, apiId = keys?.get(0).orEmpty(), apiHash = keys?.get(1).orEmpty(), logTokens = prefs.getBoolean("logTokens", false)) }
         val s = _state.value
         if (token.isNullOrEmpty() || !s.enabled) return
         val b = TelegramBot(token, prefs.getLong("offset", 0), onOffset = { prefs.edit().putLong("offset", it).apply() },
