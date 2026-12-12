@@ -52,7 +52,7 @@ jobs:
           go-version-file: magpie/upstream/go.mod
           cache-dependency-path: magpie/upstream/go.sum
       - uses: gradle/actions/setup-gradle@v6
-      - run: bash ./gradlew lint testDebugUnitTest assembleDebug --stacktrace
+      - run: bash ./gradlew lint testDebugUnitTest assembleDebug --continue
       - uses: actions/upload-artifact@v7
         with:
           name: weiassist-debug-apk

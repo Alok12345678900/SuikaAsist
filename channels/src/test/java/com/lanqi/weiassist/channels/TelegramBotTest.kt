@@ -144,13 +144,13 @@ class TelegramBotTest {
     @Test fun photosAndDocumentsAreFiles() {
         val p = TelegramBot.parseUpdate(photoUpdate(5, null, "look"))!!
         assertEquals("look", p.text)
-        assertEquals(listOf(RemoteFile("big5", "photo-5.jpg", "image/jpeg", 1000)), p.files)
+        assertEquals(listOf(RemoteFile("big5", "photo-5.jpg", "image/jpeg", 1000, "5")), p.files)
         assertFalse(p.unsupported)
         val doc = JSONObject(update(6, "").toString()).also {
             val m = it.getJSONObject("message"); m.remove("text")
             m.put("document", JSONObject().put("file_id", "d1").put("file_name", "data.xlsx").put("mime_type", "application/vnd.ms-excel").put("file_size", 34))
         }
-        assertEquals(RemoteFile("d1", "data.xlsx", "application/vnd.ms-excel", 34), TelegramBot.parseUpdate(doc)!!.files.single())
+        assertEquals(RemoteFile("d1", "data.xlsx", "application/vnd.ms-excel", 34, "1"), TelegramBot.parseUpdate(doc)!!.files.single())
     }
 
     @Test fun anAlbumIsOneMessage() {
