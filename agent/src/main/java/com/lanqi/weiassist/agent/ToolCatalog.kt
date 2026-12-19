@@ -20,7 +20,7 @@ object ToolCatalog {
     /**
      * The tools of a session: the supervisor's own (it doesn't operate the phone or run commands); web_fetch for
      * every other session; the file tools
-     * unless the user turned them off; phone tools for a phone session; bash and send_file with Termux (send_file: to the
+     * unless the user turned them off; the connector tools once a service is connected; phone tools for a phone session; bash and send_file with Termux (send_file: to the
      * messaging app's chat, or the app's). A core that has a tool of the same name keeps its own (dsh's web_fetch).
      */
     fun forSession(s: SessionSummary): List<ToolSpec> {
@@ -31,6 +31,7 @@ object ToolCatalog {
                 if (files()) add(FILES)
                 add(ASK)
                 add(PLAN)
+                if (connectors()) add(CONNECTORS)
                 if (s.phone) add(PHONE)
                 if (s.termux) add(BASH)
                 if (s.termux) add(SEND_FILE)
@@ -46,6 +47,10 @@ object ToolCatalog {
     const val FILES = "files"
     const val ASK = "ask"
     const val PLAN = "plan"
+    const val CONNECTORS = "connectors"
+
+    /** Whether the user has signed in to a service (Settings → Connectors): only then do sessions get its tools. */
+    @Volatile var connectors: () -> Boolean = { false }
 
     /** Whether the user lets the assistant use files at all (Settings → File access); read when a session is set up. */
     @Volatile var files: () -> Boolean = { true }

@@ -28,6 +28,8 @@ class ToolRouter(
     private val askCancel: suspend (session: String, call: String) -> Unit = { _, _ -> },
     private val files: suspend (session: String, name: String, args: JSONObject) -> ToolResult = { _, n, _ -> ToolResult("No file tool $n.", isError = true) },
     private val web: suspend (args: JSONObject) -> ToolResult = { a -> WebFetch.run(a).let { ToolResult(it.text, isError = it.isError) } },
+    /** The connector tools (connectors_list, connector_request): [Connectors.call], in the session's folder. */
+    private val connectors: suspend (session: String, name: String, args: JSONObject) -> ToolResult = { _, n, _ -> ToolResult("No connector tool $n.", isError = true) },
 ) {
     private data class Running(val command: String, val timeoutSec: Int)
 
@@ -71,6 +73,7 @@ class ToolRouter(
                 try { ask(session, call, args) } finally { runningAsks -= "$session/$call" }
             }
             // The plan itself is the call's arguments: the app shows it from there (SessionReducer, Plan).
+            ToolCatalog.CONNECTORS -> if (!gate(session)) ToolResult("stopped by the user") else connector(session, call, name, args)
             ToolCatalog.PLAN -> Plan.parse(args)?.let { ToolResult(Plan.answer(it)) } ?: ToolResult("Give todos: a list of {content, status}.", isError = true)
             ToolCatalog.FILES -> if (!gate(session)) ToolResult("stopped by the user") else files(session, name, args)
             ToolCatalog.SEND_FILE -> {
@@ -80,6 +83,33 @@ class ToolRouter(
             ToolCatalog.SUPERVISOR -> supervisorCall(name, args).let { (action, a) -> ToolResult(supervisor(session, action, a)) }
             else -> ToolResult("No way to run $name.", isError = true)
         }
+    }
+
+    /**
+     * A connector call. One that changes something on the user's account ([Connectors.needsConfirmation]) is shown to
+     * them first, as a question with two answers; only "Allow" lets it through.
+     */
+    private suspend fun connector(session: String, call: String, name: String, args: JSONObject): ToolResult {
+        if (name == "connector_request" && Connectors.needsConfirmation(args)) {
+            val method = args.optString("method", "GET").uppercase()
+            val detail = buildString {
+                append("$method ${args.optString("url")}")
+                args.optJSONObject("json")?.toString()?.let { append("\n").append(it.take(600)) }
+                args.optString("body").takeIf { it.isNotBlank() }?.let { append("\n").append(it.take(600)) }
+                args.optString("upload_from").takeIf { it.isNotBlank() }?.let { append("\nSends the file ").append(it) }
+            }
+            val q = JSONObject().put("questions", org.json.JSONArray().put(
+                JSONObject().put("header", "Connector").put("question", "Allow the assistant to change something in ${args.optString("connector")}?")
+                    .put("detail", detail)
+                    .put("options", org.json.JSONArray()
+                        .put(JSONObject().put("label", ALLOW).put("description", "Let this one request go through"))
+                        .put(JSONObject().put("label", DENY).put("description", "Do nothing"))),
+            ))
+            runningAsks += "$session/$call"
+            val answer = try { ask(session, call, q) } finally { runningAsks -= "$session/$call" }
+            if (answer.isError || !answer.text.trimEnd().endsWith("A: $ALLOW")) return ToolResult("The user did not allow this request. Nothing was sent.", isError = true)
+        }
+        return connectors(session, name, args)
     }
 
     /** The user stopped the run while call [call] worked: end what it started (a bash command in Termux, a fetch). */
@@ -94,6 +124,8 @@ class ToolRouter(
         runningBash["$session/$call"]?.let { r -> bashPeek(session, call, r.timeoutSec)?.also { bashDetached(session, call, r.command, r.timeoutSec) } }
 
     companion object {
+        const val ALLOW = "Allow"
+        const val DENY = "Don't allow"
         const val BASH_TIMEOUT = 120
         const val BASH_MAX_TIMEOUT = 600
 

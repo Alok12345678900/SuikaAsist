@@ -21,12 +21,12 @@ class ToolRouterTest {
 
     @Test fun `the catalog loads, with unique names and object schemas`() {
         val all = ToolCatalog.entries
-        assertEquals(34, all.size)
+        assertEquals(36, all.size)
         all.forEach { e ->
             assertEquals(e.spec.name, "object", JSONObject(e.spec.parameters).getString("type"))
             assertTrue(e.spec.name, e.spec.description.isNotBlank())
         }
-        assertEquals(setOf("phone", "bash", "send_file", "web", "files", "ask", "plan", "supervisor"), all.map { it.set }.toSet())
+        assertEquals(setOf("phone", "bash", "send_file", "web", "files", "ask", "plan", "connectors", "supervisor"), all.map { it.set }.toSet())
         assertTrue("supervisor tools and fetches may run side by side", all.filter { it.set == "supervisor" || it.set == "web" }.all { it.spec.parallel })
         // Reading files may run side by side; writing may not.
         assertEquals(setOf("read", "ls", "glob", "grep"), all.filter { it.set == "files" && it.spec.parallel }.map { it.spec.name }.toSet())

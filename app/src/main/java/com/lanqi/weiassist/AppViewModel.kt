@@ -232,6 +232,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun removeTelegramOwner(id: String) = withAgent { gateway.removeOwner(id) }
     fun telegramAccess(a: com.lanqi.weiassist.agent.Gateway.Access) = withAgent { gateway.setAccess(a) }
 
+    /** The services the assistant can be signed in to (Settings → Connectors). */
+    val connectorList: StateFlow<List<com.lanqi.weiassist.agent.Connectors.Status>> = controller
+        .flatMapLatest { it?.connectors?.status ?: flowOf(emptyList()) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    fun saveConnectorCredentials(id: String, clientId: String, secret: String) = withAgent { connectors.saveCredentials(id, clientId, secret) }
+    fun saveConnectorKey(id: String, key: String) = withAgent { connectors.saveApiKey(id, key) }
+    fun disconnectConnector(id: String) = withAgent { connectors.disconnect(id) }
+    fun connectConnector(id: String) { controller.value?.let { c -> viewModelScope.launch { c.connectors.connect(id) } } }
+    fun finishConnector(id: String, address: String) { controller.value?.let { c -> viewModelScope.launch { c.connectors.completeFromUrl(id, address) } } }
+
     /** The bash tool's Termux bridge, for its Settings section. */
     val termux get() = controller.value?.termux
 

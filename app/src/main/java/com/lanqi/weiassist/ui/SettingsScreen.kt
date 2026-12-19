@@ -99,6 +99,9 @@ fun SettingsTab(vm: AppViewModel, s: AgentState) {
 
             FileAccessSection(vm)
 
+            SectionHeader(stringResource(R.string.section_connectors))
+            ConnectorsSection(vm)
+
             termux?.let { t -> LinuxSection(t) { termuxSetup = true } }
 
             EngineSection(vm, s) { dshSetup = true }

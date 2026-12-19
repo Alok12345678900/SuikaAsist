@@ -56,6 +56,17 @@ class AgentController(context: Context) {
     private val phone = PhoneActions(appContext)
     /** The phone tools' behavior and safety, for every core (see PhoneTools). */
     private val phoneTools = com.lanqi.weiassist.phone.PhoneTools(::runPhone)
+    /** Services the user signed in to (Settings → Connectors) and the assistant may call as them. */
+    val connectors = Connectors(appContext, ::openExternal)
+
+    /** Show [url] in the user's browser (a connector's sign-in page). */
+    private fun openExternal(url: String) {
+        runCatching {
+            appContext.startActivity(
+                android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
+    }
     /** Sessions the supervisor started in its current task (see ToolRouter.MAX_CREATES). */
     private val creates = java.util.concurrent.ConcurrentHashMap<String, Int>()
     /**
@@ -68,6 +79,7 @@ class AgentController(context: Context) {
     init {
         WebFetch.allowLocal = { prefs.getBoolean(WebFetch.SETTING, false) }
         ToolCatalog.files = { fileAccess() != FileTools.Level.Off }
+        ToolCatalog.connectors = { connectors.anyConnected() }
         Prompts.fileAccess = ::fileAccess
     }
 
@@ -400,6 +412,7 @@ class AgentController(context: Context) {
             files = files::call,
             ask = ::askUser,
             askCancel = { s, c -> kotlinx.coroutines.withContext(Dispatchers.Main) { sessions.withdraw(s, c) } },
+            connectors = { s, n, a -> this@AgentController.connectors.call(n, a, sessions.workspaceDir(s)) },
         )
     }
 

@@ -565,4 +565,23 @@
     <string name="telegram_mtproto_on" translatable="false">MTProto aktif (file sampai 2 GB)</string>
     <string name="telegram_mtproto_off" translatable="false">MTProto: isi API ID dan hash dari my.telegram.org</string>
     <string name="telegram_mtproto_save" translatable="false">Simpan MTProto</string>
+
+    <!-- Settings → Connectors: sign in to a service so the assistant can use it. -->
+    <string name="section_connectors">Connectors</string>
+    <string name="connectors_hint">Sign in to a service so the assistant can use it for you: files, videos, designs, boards. Each service needs an app you register once (free); the tokens stay encrypted on this phone.</string>
+    <string name="connector_connected">Connected</string>
+    <string name="connector_not_connected">Not connected</string>
+    <string name="connector_waiting">Waiting for the browser…</string>
+    <string name="connector_sign_in">Sign in</string>
+    <string name="connector_disconnect">Disconnect</string>
+    <string name="connector_save">Save</string>
+    <string name="connector_client_id">Client ID</string>
+    <string name="connector_client_secret">Client secret</string>
+    <string name="connector_secret_saved">Saved. Leave empty to keep it.</string>
+    <string name="connector_api_key">API key</string>
+    <string name="connector_redirect_help">In the service\'s developer console, register an app and add this redirect URL:</string>
+    <string name="connector_open_console">Open developer console</string>
+    <string name="connector_paste">If the browser could not come back, paste the address it ended on</string>
+    <string name="connector_finish">Finish</string>
+    <string name="connector_unverified">Some of this connector\'s addresses are best guesses. If sign-in fails, check them in the service\'s docs and in connectors.json.</string>
 </resources>

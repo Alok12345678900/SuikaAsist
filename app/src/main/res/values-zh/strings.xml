@@ -554,4 +554,23 @@
     <string name="scan_camera_needed">扫码需要使用摄像头的权限。</string>
     <string name="scan_open_app_settings">打开应用设置</string>
     <string name="scan_camera_failed">无法打开摄像头。</string>
+
+    <!-- 设置 → 连接器：登录某项服务，助手即可代你使用。 -->
+    <string name="section_connectors">连接器</string>
+    <string name="connectors_hint">登录某项服务后，助手就能代你使用它：文件、视频、设计、图板。每项服务需要你注册一次应用（免费）；令牌加密保存在本机。</string>
+    <string name="connector_connected">已连接</string>
+    <string name="connector_not_connected">未连接</string>
+    <string name="connector_waiting">正在等待浏览器…</string>
+    <string name="connector_sign_in">登录</string>
+    <string name="connector_disconnect">断开连接</string>
+    <string name="connector_save">保存</string>
+    <string name="connector_client_id">客户端 ID</string>
+    <string name="connector_client_secret">客户端密钥</string>
+    <string name="connector_secret_saved">已保存。留空则保持不变。</string>
+    <string name="connector_api_key">API 密钥</string>
+    <string name="connector_redirect_help">请在该服务的开发者后台注册应用，并添加这个重定向地址：</string>
+    <string name="connector_open_console">打开开发者后台</string>
+    <string name="connector_paste">如果浏览器没能返回应用，请粘贴它最后停留的网址</string>
+    <string name="connector_finish">完成</string>
+    <string name="connector_unverified">此连接器的部分地址只是推测。如果登录失败，请对照该服务的文档和 connectors.json 检查。</string>
 </resources>

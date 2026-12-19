@@ -34,6 +34,7 @@ object Prompts {
             add(section(if (s.phone) "phone" else "chat"))
             add(section("web", "\n\n", forTool = "web_fetch"))
             add(section("ask", "\n\n", forTool = "ask_user_question"))
+            add(section("connectors", "\n\n", forTool = "connector_request"))
             add(section("files", "\n\n", forTool = "read"))
             add(section(if (s.termux) "files-termux" else "files-app", "\n", forTool = "read"))
             when (fileAccess()) {
